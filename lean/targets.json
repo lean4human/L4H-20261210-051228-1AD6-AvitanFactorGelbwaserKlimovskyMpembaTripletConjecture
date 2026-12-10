@@ -24,6 +24,30 @@
           "value": "若猜想成立，只需检验三能级不等式，就能排除任意有限能级系统中的反常热弛豫。"
         }
       },
+      "review": {
+        "boundary_cases": "N = 3 and κ = 1 are included. Both rate comparisons remain strict. Diagonal rate inputs are unused and equilibrium comparisons are excluded.",
+        "correspondence": {
+          "conclusion": "Every permitted system and every admissible slow mode are subject to the implication from failure on all original-rate triplets to absence of a strict same-side slow-amplitude reversal.",
+          "correspondence": "The three energy labels map to i < j < k. Gibbs overlap gives the slow coefficient up to scale. A strict same-side reversal forces the interior maximum used by the source.",
+          "definitions": "The generator and balance equation are on p. 2. The original-rate protocol and both branches of condition (3) are on p. 3. The overlap uses the Gibbs family and the dual slow mode of Eq. (2).",
+          "hypotheses": "The restriction assumes at least three strictly ordered levels, positive finite bath inverse temperature, positive off-diagonal rates with detailed balance, and a one-dimensional slow left eigenspace.",
+          "reviewer": "site-review-AsVuG2Sch4cWJZoDNKd8sKCaOz-1l7YQnJH88Eq5PLI",
+          "scope": "This is the finite positive bath restriction with positive rates and a simple slow mode. Zero temperature and degenerate slow eigenspaces lie outside its scope.",
+          "source_statement": "ArXiv:2603.04567v1, p. 4, conjectures that failure of conditions (3) on all triplets implies absence of the Markovian Mpemba effect."
+        },
+        "dependencies": "The target imports Mathlib. The companion citation pins a TrureTuring commit. The paper supplies the model, triplet test, original-rate protocol and conjectured direction.",
+        "domains": "Fin N indexes the finite levels, and the energies, rates, initial and bath inverse temperatures, eigenvalues and eigenvectors are real. Reversibility makes the spectrum real.",
+        "evidence": {
+          "audit_sha256": "f8ad2631e79c01e7f32509e25dd10c2459cb55edd346410109624df46c7b5ffb",
+          "owner_pull_request": 1,
+          "proposal_sha256": "aaf4eeb426420bafcdd1b4f29f9b6d835026d2065023c5d2d2694dcc6db889d5"
+        },
+        "nonvacuity": "The four-level witness of the registered result satisfies every antecedent at bath inverse temperature one, with a simple eigenvalue minus one and a strict amplitude reversal.",
+        "preparer": "site-publication-977591e5f6399705d78b9dc256cd34a1aac957ad",
+        "reviewer": "site-review-AsVuG2Sch4cWJZoDNKd8sKCaOz-1l7YQnJH88Eq5PLI",
+        "source_sha256": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997",
+        "target_digest": "5cca505aae6facfc345e85592f1b3bb36d4ed5fb3328db7c71a783d2f88cf212"
+      },
       "source": {
         "authors": [
           "Ido Avitan",
@@ -36,7 +60,7 @@
         "revision": "977591e5f6399705d78b9dc256cd34a1aac957ad",
         "sha256": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "5cca505aae6facfc345e85592f1b3bb36d4ed5fb3328db7c71a783d2f88cf212"
     }
   }
