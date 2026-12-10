@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider an $N$-level system, $N\\ge 3$, with energies $E_1<\\cdots<E_N$, finite bath inverse temperature $\\beta_b>0$, and positive transition rates $a_{ij}$ for $i\\ne j$",
+      "id": "system-domain",
+      "lean_fragment": "∀ (N : ℕ) (E : Fin N → ℝ) (βb : ℝ) (a : Fin N → Fin N → ℝ),\n    3 ≤ N → StrictMono E → 0 < βb → (∀ i j, i ≠ j → 0 < a i j) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Consider an $N$-level system, $N\\ge 3$, with energies $E_1<\\cdots<E_N$, finite bath inverse temperature $\\beta_b>0$, and positive transition rates $a_{ij}$ for $i\\ne j$ satisfying detailed balance\n$$a_{ij}=a_{ji}e^{-\\beta_b(E_i-E_j)}.$$",
+      "id": "detailed-balance",
+      "lean_fragment": "def MpembaTriplet.DetailedBalance {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (a : Fin N → Fin N → ℝ) : Prop :=\n  ∀ j k, j ≠ k → a j k = a k j * Real.exp (-(βb * (E j - E k)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The population generator has entries $M_{ij}=a_{ij}$ for $i\\ne j$ and $M_{jj}=-\\sum_{i\\ne j}a_{ij}$.",
+      "id": "population-generator",
+      "lean_fragment": "noncomputable def MpembaTriplet.generator {N : ℕ} (a : Fin N → Fin N → ℝ) :\n    Matrix (Fin N) (Fin N) ℝ :=\n  fun i j => if i = j then -(∑ k, if k = j then 0 else a k j) else a i j",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each ordered triplet $i<j<k$, retain the rates from the full system. Put $x=e^{-\\beta_b(E_j-E_i)}$, $y=e^{-\\beta_b(E_k-E_j)}$, and $\\kappa=(a_{ik}+a_{jk})/[a_{ij}(1+x)]$. The three-level condition (3) holds for that triplet if at least one of the following two conjunctions holds:\n$$\\begin{aligned}\n&\\kappa\\ge1,\\quad a_{ik}(1+xy/2)-a_{jk}(1+y/2)>a_{ij}(1-x),\\\\\n&\\kappa\\le1,\\quad a_{ik}x>a_{jk}.\n\\end{aligned}$$",
+      "id": "original-rate-triplets",
+      "lean_fragment": "def MpembaTriplet.TripletCondition {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (a : Fin N → Fin N → ℝ) (i j k : Fin N) : Prop :=\n  let x := Real.exp (-(βb * (E j - E i)))\n  let y := Real.exp (-(βb * (E k - E j)))\n  let κ := (a i k + a j k) / (a i j * (1 + x))\n  (1 ≤ κ ∧ a i k * (1 + x * y / 2) - a j k * (1 + y / 2) >\n    a i j * (1 - x)) ∨ (κ ≤ 1 ∧ a i k * x > a j k)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\lambda<0$ be the largest nonzero eigenvalue of $M$ and let $\\ell\\ne0$ span its left eigenspace, so $\\ell^T M=\\lambda\\ell^T$.",
+      "id": "slow-left-eigenspace",
+      "lean_fragment": "def MpembaTriplet.IsSlowMode {N : ℕ} (M : Matrix (Fin N) (Fin N) ℝ)\n    (lam : ℝ) (ℓ : Fin N → ℝ) : Prop :=\n  lam < 0 ∧ ℓ ≠ 0 ∧ Matrix.vecMul ℓ M = lam • ℓ ∧\n  (∀ (μ : ℝ) (v : Fin N → ℝ), v ≠ 0 → Matrix.mulVec M v = μ • v →\n    μ = 0 ∨ μ ≤ lam) ∧\n  (∀ v, Matrix.vecMul v M = lam • v → ∃ r : ℝ, v = r • ℓ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\beta>0$ define $\\Pi_i(\\beta)=e^{-\\beta E_i}/\\sum_j e^{-\\beta E_j}$ and $b(\\beta)=\\ell^T\\Pi(\\beta)$.",
+      "id": "gibbs-overlap",
+      "lean_fragment": "noncomputable def MpembaTriplet.gibbs {N : ℕ} (E : Fin N → ℝ)\n    (β : ℝ) : Fin N → ℝ :=\n  fun i => Real.exp (-β * E i) / ∑ j, Real.exp (-β * E j)\n\ndef MpembaTriplet.MpembaEffect {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (ℓ : Fin N → ℝ) : Prop :=\n  ∃ β₁ β₂ : ℝ, ((0 < β₁ ∧ β₁ < β₂ ∧ β₂ < βb) ∨ (βb < β₂ ∧ β₂ < β₁)) ∧\n    |dotProduct ℓ (MpembaTriplet.gibbs E β₁)| <\n      |dotProduct ℓ (MpembaTriplet.gibbs E β₂)|",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Markovian Mpemba effect in this slow-mode formulation occurs if there exist $\\beta_1,\\beta_2$ on the same side of $\\beta_b$ with\n$$0<\\beta_1<\\beta_2<\\beta_b\\quad\\text{or}\\quad\\beta_b<\\beta_2<\\beta_1,$$\nand $|b(\\beta_1)|<|b(\\beta_2)|$. Thus the state farther from the bath temperature has the smaller slow-mode amplitude.",
+      "id": "strict-same-side-reversal",
+      "lean_fragment": "def MpembaTriplet.MpembaEffect {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (ℓ : Fin N → ℝ) : Prop :=\n  ∃ β₁ β₂ : ℝ, ((0 < β₁ ∧ β₁ < β₂ ∧ β₂ < βb) ∨ (βb < β₂ ∧ β₂ < β₁)) ∧\n    |dotProduct ℓ (MpembaTriplet.gibbs E β₁)| <\n      |dotProduct ℓ (MpembaTriplet.gibbs E β₂)|",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is it true that, for every such system and slow mode, if every triplet violates condition (3), then the system exhibits no Markovian Mpemba effect in this sense?",
+      "id": "universal-exclusion",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (E : Fin N → ℝ) (βb : ℝ) (a : Fin N → Fin N → ℝ),\n    3 ≤ N → StrictMono E → 0 < βb → (∀ i j, i ≠ j → 0 < a i j) →\n    MpembaTriplet.DetailedBalance E βb a →\n    (∀ i j k : Fin N, i < j → j < k → ¬ MpembaTriplet.TripletCondition E βb a i j k) →\n    ∀ lam ℓ, MpembaTriplet.IsSlowMode (MpembaTriplet.generator a) lam ℓ →\n      ¬ MpembaTriplet.MpembaEffect E βb ℓ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-977591e5f6399705d78b9dc256cd34a1aac957ad",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target states the finite positive bath case with positive off-diagonal rates and a simple slow mode. It asserts that failure of condition (3) on every original-rate triplet excludes a strict reversal of slow-mode amplitudes.",
+      "credit": "Ido Avitan, Roee Factor and David Gelbwaser-Klimovsky posed the conjecture in arXiv:2603.04567v1, p. 4. The four-level disproof is the separate TrureTuring declaration MarkovMpembaTripletRefutation.result at commit 60e05b8f00446405fcf3d4251896a4c004852ef7.",
+      "motivation": "The proposed exclusion rule would allow one to test for absence of anomalous thermal relaxation in finite reversible systems using only rate inequalities for sets of three levels.",
+      "statement": "Consider an $N$-level system, $N\\ge 3$, with energies $E_1<\\cdots<E_N$, finite bath inverse temperature $\\beta_b>0$, and positive transition rates $a_{ij}$ for $i\\ne j$ satisfying detailed balance\n$$a_{ij}=a_{ji}e^{-\\beta_b(E_i-E_j)}.$$\nThe population generator has entries $M_{ij}=a_{ij}$ for $i\\ne j$ and $M_{jj}=-\\sum_{i\\ne j}a_{ij}$.\n\nFor each ordered triplet $i<j<k$, retain the rates from the full system. Put $x=e^{-\\beta_b(E_j-E_i)}$, $y=e^{-\\beta_b(E_k-E_j)}$, and $\\kappa=(a_{ik}+a_{jk})/[a_{ij}(1+x)]$. The three-level condition (3) holds for that triplet if at least one of the following two conjunctions holds:\n$$\\begin{aligned}\n&\\kappa\\ge1,\\quad a_{ik}(1+xy/2)-a_{jk}(1+y/2)>a_{ij}(1-x),\\\\\n&\\kappa\\le1,\\quad a_{ik}x>a_{jk}.\n\\end{aligned}$$\n\nLet $\\lambda<0$ be the largest nonzero eigenvalue of $M$ and let $\\ell\\ne0$ span its left eigenspace, so $\\ell^T M=\\lambda\\ell^T$. For $\\beta>0$ define $\\Pi_i(\\beta)=e^{-\\beta E_i}/\\sum_j e^{-\\beta E_j}$ and $b(\\beta)=\\ell^T\\Pi(\\beta)$. The Markovian Mpemba effect in this slow-mode formulation occurs if there exist $\\beta_1,\\beta_2$ on the same side of $\\beta_b$ with\n$$0<\\beta_1<\\beta_2<\\beta_b\\quad\\text{or}\\quad\\beta_b<\\beta_2<\\beta_1,$$\nand $|b(\\beta_1)|<|b(\\beta_2)|$. Thus the state farther from the bath temperature has the smaller slow-mode amplitude.\n\nIs it true that, for every such system and slow mode, if every triplet violates condition (3), then the system exhibits no Markovian Mpemba effect in this sense?",
+      "title": "Avitan–Factor–Gelbwaser-Klimovsky conjecture on Markovian Mpemba triplets at positive bath temperature"
+    },
+    "zh": {
+      "contribution": "冻结命题限定热浴逆温度有限且为正、非对角速率严格为正，并要求最慢非零模态的左特征空间一维。命题断言，若用原速率检验的所有三元组均违反条件 (3)，则不存在同侧初始吉布斯态的慢模态振幅反转。",
+      "credit": "Ido Avitan、Roee Factor 和 David Gelbwaser-Klimovsky 在 arXiv:2603.04567v1 第 4 页提出猜想。四能级否证出自 TrureTuring 固定提交 60e05b8f00446405fcf3d4251896a4c004852ef7 的声明 MarkovMpembaTripletRefutation.result。",
+      "motivation": "若所猜测的排除准则成立，只需逐组三能级检查速率不等式，就能判断符合题设的有限详细平衡系统何时不会出现反常热弛豫。",
+      "statement": "考虑具有 $N$ 个能级的系统，其中 $N\\ge 3$，能量满足 $E_1<\\cdots<E_N$，热浴的有限逆温度为 $\\beta_b>0$。所有 $i\\ne j$ 的跃迁速率 $a_{ij}$ 为正且满足详细平衡\n$$a_{ij}=a_{ji}e^{-\\beta_b(E_i-E_j)}.$$\n布居概率的生成矩阵满足 $M_{ij}=a_{ij}$（$i\\ne j$）和 $M_{jj}=-\\sum_{i\\ne j}a_{ij}$。\n\n对每个满足 $i<j<k$ 的三元组，保留全系统中的原跃迁速率。令 $x=e^{-\\beta_b(E_j-E_i)}$、$y=e^{-\\beta_b(E_k-E_j)}$ 且 $\\kappa=(a_{ik}+a_{jk})/[a_{ij}(1+x)]$。若下列两组条件至少有一组同时成立，则该三元组满足三能级条件 (3)：\n$$\\begin{aligned}\n&\\kappa\\ge1,\\quad a_{ik}(1+xy/2)-a_{jk}(1+y/2)>a_{ij}(1-x),\\\\\n&\\kappa\\le1,\\quad a_{ik}x>a_{jk}.\n\\end{aligned}$$\n\n设 $\\lambda<0$ 为 $M$ 最大的非零特征值，$\\ell\\ne0$ 张成相应的左特征空间，即 $\\ell^T M=\\lambda\\ell^T$。对逆温度 $\\beta>0$，定义吉布斯分布 $\\Pi_i(\\beta)=e^{-\\beta E_i}/\\sum_j e^{-\\beta E_j}$ 和慢模态系数 $b(\\beta)=\\ell^T\\Pi(\\beta)$。若存在同处于 $\\beta_b$ 一侧的 $\\beta_1,\\beta_2$，满足\n$$0<\\beta_1<\\beta_2<\\beta_b\\quad\\text{或}\\quad\\beta_b<\\beta_2<\\beta_1,$$\n且 $|b(\\beta_1)|<|b(\\beta_2)|$，则具有此慢模态意义下的马尔可夫 Mpemba 效应，即初始温度离热浴温度更远的状态具有更小的慢模态振幅。\n\n是否对每一个这样的系统及慢模态都成立：若全部三元组均违反条件 (3)，则系统不具有上述马尔可夫 Mpemba 效应？",
+      "title": "Avitan–Factor–Gelbwaser-Klimovsky 关于正温热浴下马尔可夫 Mpemba 效应的三元组猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-051228-1AD6-AvitanFactorGelbwaserKlimovskyMpembaTripletConjecture",
+  "review_scope": {
+    "boundary_cases": "N = 3 and κ = 1 are included. Both rate comparisons remain strict. Diagonal rate inputs are unused and equilibrium comparisons are excluded.",
+    "correspondence": {
+      "conclusion": "Every permitted system and every admissible slow mode are subject to the implication from failure on all original-rate triplets to absence of a strict same-side slow-amplitude reversal.",
+      "correspondence": "The three energy labels map to i < j < k. Gibbs overlap gives the slow coefficient up to scale. A strict same-side reversal forces the interior maximum used by the source.",
+      "definitions": "The generator and balance equation are on p. 2. The original-rate protocol and both branches of condition (3) are on p. 3. The overlap uses the Gibbs family and the dual slow mode of Eq. (2).",
+      "hypotheses": "The restriction assumes at least three strictly ordered levels, positive finite bath inverse temperature, positive off-diagonal rates with detailed balance, and a one-dimensional slow left eigenspace.",
+      "reviewer": "site-review-AsVuG2Sch4cWJZoDNKd8sKCaOz-1l7YQnJH88Eq5PLI",
+      "scope": "This is the finite positive bath restriction with positive rates and a simple slow mode. Zero temperature and degenerate slow eigenspaces lie outside its scope.",
+      "source_statement": "ArXiv:2603.04567v1, p. 4, conjectures that failure of conditions (3) on all triplets implies absence of the Markovian Mpemba effect."
+    },
+    "dependencies": "The target imports Mathlib. The companion citation pins a TrureTuring commit. The paper supplies the model, triplet test, original-rate protocol and conjectured direction.",
+    "domains": "Fin N indexes the finite levels, and the energies, rates, initial and bath inverse temperatures, eigenvalues and eigenvectors are real. Reversibility makes the spectrum real.",
+    "nonvacuity": "The four-level witness of the registered result satisfies every antecedent at bath inverse temperature one, with a simple eigenvalue minus one and a strict amplitude reversal.",
+    "preparer": "site-publication-977591e5f6399705d78b9dc256cd34a1aac957ad",
+    "reviewer": "site-review-AsVuG2Sch4cWJZoDNKd8sKCaOz-1l7YQnJH88Eq5PLI",
+    "source_sha256": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997",
+    "target_digest": "5cca505aae6facfc345e85592f1b3bb36d4ed5fb3328db7c71a783d2f88cf212"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ido Avitan",
+      "Roee Factor",
+      "David Gelbwaser-Klimovsky"
+    ],
+    "locator": "p. 4, “Numerics for non-zero temperature baths”, paragraph beginning “Inspired by the theorem above”, conjecture beginning “Based on this numerical result and our zero-temperature theorem”. Definitions in pp. 2–3, Eqs. (1)–(3), and the unmodified-rate triplet protocol (p. 3).",
+    "path": "README.md",
+    "prior_credit": "Avitan, Factor and Gelbwaser-Klimovsky posed the conjecture in arXiv:2603.04567v1, p. 4. TrureTuring’s fixed MarkovMpembaTripletRefutation.result gives a counterexample with four strictly ordered energies, finite positive bath inverse temperature, positive detailed-balance rates, and a simple slowest nonzero mode.",
+    "revision": "977591e5f6399705d78b9dc256cd34a1aac957ad",
+    "sha256": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997"
+  },
+  "source_digest": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997",
+  "sources": {
+    "README.md": {
+      "sha256": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nnoncomputable def MpembaTriplet.generator {N : ℕ} (a : Fin N → Fin N → ℝ) :\n    Matrix (Fin N) (Fin N) ℝ :=\n  fun i j => if i = j then -(∑ k, if k = j then 0 else a k j) else a i j\n\ndef MpembaTriplet.DetailedBalance {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (a : Fin N → Fin N → ℝ) : Prop :=\n  ∀ j k, j ≠ k → a j k = a k j * Real.exp (-(βb * (E j - E k)))\n\ndef MpembaTriplet.TripletCondition {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (a : Fin N → Fin N → ℝ) (i j k : Fin N) : Prop :=\n  let x := Real.exp (-(βb * (E j - E i)))\n  let y := Real.exp (-(βb * (E k - E j)))\n  let κ := (a i k + a j k) / (a i j * (1 + x))\n  (1 ≤ κ ∧ a i k * (1 + x * y / 2) - a j k * (1 + y / 2) >\n    a i j * (1 - x)) ∨ (κ ≤ 1 ∧ a i k * x > a j k)\n\ndef MpembaTriplet.IsSlowMode {N : ℕ} (M : Matrix (Fin N) (Fin N) ℝ)\n    (lam : ℝ) (ℓ : Fin N → ℝ) : Prop :=\n  lam < 0 ∧ ℓ ≠ 0 ∧ Matrix.vecMul ℓ M = lam • ℓ ∧\n  (∀ (μ : ℝ) (v : Fin N → ℝ), v ≠ 0 → Matrix.mulVec M v = μ • v →\n    μ = 0 ∨ μ ≤ lam) ∧\n  (∀ v, Matrix.vecMul v M = lam • v → ∃ r : ℝ, v = r • ℓ)\n\nnoncomputable def MpembaTriplet.gibbs {N : ℕ} (E : Fin N → ℝ)\n    (β : ℝ) : Fin N → ℝ :=\n  fun i => Real.exp (-β * E i) / ∑ j, Real.exp (-β * E j)\n\ndef MpembaTriplet.MpembaEffect {N : ℕ} (E : Fin N → ℝ) (βb : ℝ)\n    (ℓ : Fin N → ℝ) : Prop :=\n  ∃ β₁ β₂ : ℝ, ((0 < β₁ ∧ β₁ < β₂ ∧ β₂ < βb) ∨ (βb < β₂ ∧ β₂ < β₁)) ∧\n    |dotProduct ℓ (MpembaTriplet.gibbs E β₁)| <\n      |dotProduct ℓ (MpembaTriplet.gibbs E β₂)|\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (E : Fin N → ℝ) (βb : ℝ) (a : Fin N → Fin N → ℝ),\n    3 ≤ N → StrictMono E → 0 < βb → (∀ i j, i ≠ j → 0 < a i j) →\n    MpembaTriplet.DetailedBalance E βb a →\n    (∀ i j k : Fin N, i < j → j < k → ¬ MpembaTriplet.TripletCondition E βb a i j k) →\n    ∀ lam ℓ, MpembaTriplet.IsSlowMode (MpembaTriplet.generator a) lam ℓ →\n      ¬ MpembaTriplet.MpembaEffect E βb ℓ\n",
+    "state": "preparing",
+    "target_digest": "5cca505aae6facfc345e85592f1b3bb36d4ed5fb3328db7c71a783d2f88cf212"
+  },
+  "target_id": "proposition"
+}

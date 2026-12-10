@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "N = 3 is admitted. Repeated energies, zero off-diagonal rates and bath endpoints are outside the frozen domain.",
+      "clause": "system-domain",
+      "conclusion": "These hypotheses delimit the systems to which the conjectured exclusion applies.",
+      "definitions": "Fin N is the finite ordered level set. The predicate StrictMono orders all the listed energies strictly.",
+      "dependencies": "Mathlib supplies finite indexing, real numbers and strict monotonicity. Detailed balance is audited in its own clause.",
+      "hypotheses": "At least three levels, positive finite bath inverse temperature and strictly positive off-diagonal rates are explicit premises.",
+      "nonvacuity": "Positive reversible systems exist, for instance when the rate from each other level into a state equals its positive Gibbs weight.",
+      "quantifiers": "All finite level counts, real energy assignments, real bath inverse temperatures and real rate matrices are universally bound.",
+      "scope_and_credit": "The question on p. 4 is broader. Its sampled positive-temperature regime supplies the setting for this explicitly restricted proposition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal data are unused. Swapping the two levels reverses the exponent, so the two equations for the same pair are compatible.",
+      "clause": "detailed-balance",
+      "conclusion": "The forward rate equals the reverse rate times exp of minus the bath inverse temperature times the destination-minus-origin energy.",
+      "definitions": "The first index is the destination. The reverse rate swaps that index with the origin index.",
+      "dependencies": "This definition uses real exponential and multiplication. The detailed-balance sign is printed below Eq. (1) on p. 2.",
+      "hypotheses": "Strict energy order and positive bath inverse temperature are present. Positivity of the rates is a separate premise.",
+      "nonvacuity": "Taking the rates into each state proportional to its Gibbs weight gives positive off-diagonal entries satisfying the pair equations.",
+      "quantifiers": "DetailedBalance quantifies over every ordered pair of distinct elements of Fin N for the fixed system.",
+      "scope_and_credit": "The pair convention and detailed-balance equation match the assumptions of Avitan, Factor and Gelbwaser-Klimovsky on p. 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Diagonal rate inputs are ignored, since the generator diagonal is fully determined from the off-diagonal inputs.",
+      "clause": "population-generator",
+      "conclusion": "The column sums are zero by construction. The full matrix is used in the slow-mode predicate.",
+      "definitions": "The off-diagonal entry is a_ij. The diagonal entry in column j is the negative finite sum of the other rates in that column.",
+      "dependencies": "Mathlib matrices and finite sums encode both cases of the rate equation.",
+      "hypotheses": "Forming the generator requires only a real rate matrix on a finite level set. Balance is a separate assumption on that matrix.",
+      "nonvacuity": "Every finite level set in the statement gives a defined finite sum, including N = 3.",
+      "quantifiers": "The definition specifies each row i and column j of an N by N matrix indexed by the finite level set.",
+      "scope_and_credit": "The column convention and diagonal sign reproduce the p. 2 master equation and Eq. (1).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both guards include κ = 1 and both rate comparisons stay strict. The inequalities agree at the common guard boundary.",
+      "clause": "original-rate-triplets",
+      "conclusion": "Condition (3) is the disjunction of the two displayed conjunctions, with the original rates out of the full generator.",
+      "definitions": "The indices correspond to the paper’s minus, zero and plus levels. The factors x and y encode adjacent gaps and xy encodes the full gap.",
+      "dependencies": "Addition of the two energy gaps gives the product xy in the exponential. Thus C at the full gap is 1 + xy/2 and at the upper adjacent gap is 1 + y/2.",
+      "hypotheses": "Strict energies and positive bath inverse temperature put x and y in (0,1). The denominator a_ij times (1 + x) is positive.",
+      "nonvacuity": "A triple exists for N ≥ 3. Taking equal downward rates while using balance makes both strict rate comparisons fail on every triple.",
+      "quantifiers": "The outer hypothesis enumerates every Fin N triple i < j < k, one order per three-element subset.",
+      "scope_and_credit": "Both branches come from p. 3 Eq. (3), and the original-rate protocol is repeated in Supplement Eqs. (S9)–(S16).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero is excluded as the selected mode and retained as the stationary eigenvalue. A multidimensional slow space is outside the frozen scope.",
+      "clause": "slow-left-eigenspace",
+      "conclusion": "The selected λ is the largest nonzero eigenvalue and ℓ spans its left eigenspace.",
+      "definitions": "The predicate specifies a negative λ, a nonzero left eigenvector, maximality among nonzero eigenvalues and a left eigenspace spanned by that vector.",
+      "dependencies": "Detailed balance gives a real symmetric conjugate of M using the square roots of the Gibbs weights, so the real spectral quantifier covers the spectrum.",
+      "hypotheses": "Balance and positivity give a reversible generator. The chosen slow eigenspace is required to be one-dimensional.",
+      "nonvacuity": "The registered four-level witness has λ = −1 and a nonzero vector spanning the left eigenspace.",
+      "quantifiers": "The target binds every real λ and real left vector ℓ. The predicate tests all real right eigenpairs and all left eigenvectors at λ.",
+      "scope_and_credit": "The p. 2 eigenvalue ordering and Eq. (2) identify the slow mode. The one-dimensional slow space is the frozen restriction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rescaling ℓ by a nonzero factor scales both absolute amplitudes by the same positive factor.",
+      "clause": "gibbs-overlap",
+      "conclusion": "The left functional yields the paper’s slow expansion coefficient up to a nonzero scale.",
+      "definitions": "Each Gibbs coordinate is its exponential weight divided by the sum of weights. The overlap is the dot product of that vector with ℓ.",
+      "dependencies": "The stationarity of the bath Gibbs state implies that the nonzero-eigenvalue left vector annihilates it. Hence the dot product measures the slow coefficient.",
+      "hypotheses": "The physical application uses a positive initial inverse temperature. The partition sum is strictly positive on any finite nonempty level set.",
+      "nonvacuity": "For each permitted inverse temperature the normalized Gibbs vector exists because the positive partition sum has at least one term.",
+      "quantifiers": "The Gibbs coordinate uses a real initial inverse temperature and sums over all states. The left vector is fixed for this system.",
+      "scope_and_credit": "The initial Gibbs state and slow overlap come from p. 2 around Eq. (2), with the explicit partition sum also near Eq. (4) on p. 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The chains exclude equilibrium, equal temperatures and cross-bath comparisons. Equal overlap magnitudes do not satisfy the strict inequality.",
+      "clause": "strict-same-side-reversal",
+      "conclusion": "The farther initial state has strictly smaller absolute slow-mode amplitude, reversing monotone decay toward equilibrium in the temperature comparison.",
+      "definitions": "The hot branch is 0 < β₁ < β₂ < βb. The cold branch is βb < β₂ < β₁. In both cases the first state is farther from bath temperature.",
+      "dependencies": "The absolute overlap is continuous and vanishes at the bath. A strict reversal forces an interior maximum between the bath and the farther state.",
+      "hypotheses": "Both compared states are finite positive-temperature Gibbs states. On the cold side positivity follows from positive βb.",
+      "nonvacuity": "The fixed four-level witness proves the hot-side comparison with two positive inverse temperatures below the bath value one.",
+      "quantifiers": "Two real initial inverse temperatures are existentially quantified for the fixed system and the same spanning left slow vector.",
+      "scope_and_credit": "The farther-versus-nearer comparison and slow-overlap maximum are on pp. 1–2. The archive records the positive-temperature strict-pair formulation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "N = 3 checks one triple. The finite real bath parameter leaves the p. 3 zero-temperature case outside this proposition.",
+      "clause": "universal-exclusion",
+      "conclusion": "The claimed implication excludes any strict same-side overlap reversal. Negating this claim takes one permitted counterexample.",
+      "definitions": "Every triplet violates condition (3) means negating its disjunctive predicate for each triple in ascending order.",
+      "dependencies": "The target imports Mathlib. The companion citation file separately imports the fixed upstream theorem with type result : ¬ claim.",
+      "hypotheses": "The domain and balance assumptions precede failure of the condition on every triple and qualification of the chosen slow mode.",
+      "nonvacuity": "The fixed declaration applies the negation to a four-level system satisfying every antecedent and exhibiting a reversal.",
+      "quantifiers": "Every permitted system, every strictly ordered triple and every eligible slow mode are under universal quantifiers.",
+      "scope_and_credit": "The p. 4 conjecture belongs to the three named authors. The four-level counterexample and formal refutation are credited to TrureTuring.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "aaf4eeb426420bafcdd1b4f29f9b6d835026d2065023c5d2d2694dcc6db889d5",
+  "repository": "lean4human/L4H-20261210-051228-1AD6-AvitanFactorGelbwaserKlimovskyMpembaTripletConjecture",
+  "reviewer_operation": "site-review-AsVuG2Sch4cWJZoDNKd8sKCaOz-1l7YQnJH88Eq5PLI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript’s statement and assumptions are covered by eight clauses anchored to literal README and Lean substrings. Pages 2–3 and Supplement Eqs. (S9)–(S16) supply the generator, the Gibbs slow overlap and both branches of the original-rate triplet test. Page 4 supplies the universal exclusion direction. The paper’s slow-overlap criterion applies to the frozen witness because the overlap vanishes at the bath and the strict reversal forces an interior maximum. The fixed statement preserves attribution of the conjecture and limits its finite-temperature specialization explicitly.",
+  "source_digest": "884d7f508cd8a2e0bbd6d6acfc26ab02700de8c3b892fafaf189354c98748997",
+  "target_id": "proposition"
+}
